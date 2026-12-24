@@ -3016,16 +3016,17 @@ function triggerGiftBurst(origin) {
   gbGeo.attributes.position.needsUpdate = true;
 }
 
-function openSingleGiftBox(photoId) {
+function openSingleGiftBox(photoId, withEffects = true) {
   const item = photoFrames.find((f) => f.id === photoId);
   if (!item || item.opened) return;
   item.opened = true;
 
-  // Burst champagne-gold & ice-white particles right at this gift box!
-  const worldPos = new THREE.Vector3();
-  item.group.getWorldPosition(worldPos);
-  triggerGiftBurst(worldPos);
-  triggerShockwave(worldPos);
+  if (withEffects) {
+    const worldPos = new THREE.Vector3();
+    item.group.getWorldPosition(worldPos);
+    triggerGiftBurst(worldPos);
+    triggerShockwave(worldPos);
+  }
 
   // Remove this gift box's meshes from raycast targets so clicks now hit the revealed photo
   item.giftMeshes.forEach((m) => {
@@ -3160,7 +3161,7 @@ function clearAllUserPhotos() {
   refreshPhotoManagerUI();
 }
 
-function addUserPhotoFrame(dataUrl) {
+function addUserPhotoFrame(dataUrl, openImmediately = false) {
   const img = new Image();
   img.onload = () => {
     const tex = new THREE.Texture(img);
@@ -3242,6 +3243,8 @@ function addUserPhotoFrame(dataUrl) {
       dispersedPos: new THREE.Vector3(),
       phase: Math.random() * Math.PI * 2,
     });
+
+    if (openImmediately) openSingleGiftBox(photoId, false);
 
     layoutPhotoFrames();
     refreshPhotoManagerUI();
@@ -3856,7 +3859,7 @@ const initialPhotoUrls = [
   'photos/photo-09.jpg?v=2',
   'photos/photo-10.jpg?v=2',
 ];
-initialPhotoUrls.forEach((url) => addUserPhotoFrame(url));
+initialPhotoUrls.forEach((url) => addUserPhotoFrame(url, true));
 
 document.getElementById('btn-replay').addEventListener('click', () => {
   ensureAudioReady();
